@@ -1,25 +1,23 @@
 import AccountEdit from '../../src/screens/accountEdit';
 import Modal from 'react-native-modal';
+import useInitData from '../../hooks/useInitData';
+import useNotification from '../../hooks/useNotification';
+import useAppInit from '../../hooks/useAppInit';
 import { ActionButton, Background, CustHeader, Loading } from "../../components/components";
 import { AppProvider, useApp } from "../../hooks/useApp";
-import { registerForPushNotifications } from "../../services/notificationService";
 import { handleCreateUser, handleUpdateUser, handleGetUser } from '../../services/userService';
 import { Styles } from '../../constants/styles';
 import { Stack, router } from "expo-router";
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View, Text } from 'react-native';
-import { generateClient } from "aws-amplify/api";
 import { getPermissionsAsync } from "expo-notifications";
-import useUser from '../../hooks/useUser';
-import useInitData from '../../hooks/useInitData';
-import useNotification from '../../hooks/useNotification';
 
 const AdminContent = () =>
 {
     const {
-        client, setClient,
+        client,
         userId, identityId, access,
-        pushToken, setPushToken,
+        pushToken,
         firstName, lastName, email, phoneNumber,
         isMissingAttr
     } = useApp();
@@ -30,9 +28,9 @@ const AdminContent = () =>
     const [ permissionScreen, setPermissionScreen ] = useState(false);
 
     // custom hooks
-    const { initUser } = useUser();
     const { initData } = useInitData();
-    useNotification();
+    useNotification();                                               // initialize notification listeners
+    useAppInit(setPermissionScreen, setReady);                       // initialize app (client, push token, user info, local storage)
 
     const onRefresh = async () =>
     {
@@ -49,37 +47,6 @@ const AdminContent = () =>
         }
         setRefreshing(false);
     };
-
-    // initialize data used for the app
-    useEffect(() => {
-        const initializeApp = async () =>
-        {
-            // get push token for notifications
-            try {
-                const genPushToken = await registerForPushNotifications();
-                setPushToken(genPushToken);
-            } catch (error) {
-                console.error(error);
-                setPermissionScreen(true);
-                setReady(true);
-                return;
-            }
-
-            try {
-                // generate client
-                const genClient = generateClient();
-                setClient(genClient);
-
-                // get and set cognito info
-                await initUser();
-            } catch (error) {
-                console.error('Error initializing app:', error);
-            }
-
-        }
-
-        initializeApp();
-    }, []);
 
     useEffect(() => {
         const handleGetRequests = async () =>

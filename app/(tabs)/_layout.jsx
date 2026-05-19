@@ -1,6 +1,6 @@
 import Colors from "../../constants/colors";
-import useUser from "../../hooks/useUser";
 import useInitData from "../../hooks/useInitData";
+import useAppInit from "../../hooks/useAppInit";
 import useVehicle from "../../hooks/useVehicle";
 import useNotification from "../../hooks/useNotification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -11,7 +11,7 @@ import { handleGetMyAppointments } from "../../services/appointmentService";
 import { handleGetTowRequest, handleNotifUpdateTowRequest } from '../../services/towService';
 import { ActionButton, Background, Loading } from "../../components/components";
 import { handleNotifUpdateVehicle } from "../../services/vehicleService";
-import { handleSendAdminNotif, registerForPushNotifications } from "../../services/notificationService";
+import { handleSendAdminNotif } from "../../services/notificationService";
 import { handleCreateUser, handleUpdateUser, handleGetUser } from '../../services/userService';
 import { Styles } from "../../constants/styles";
 import { AppProvider, useApp } from "../../hooks/useApp";
@@ -20,7 +20,6 @@ import { View, Text, TouchableOpacity, Linking } from "react-native";
 import { router, Tabs} from "expo-router";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from 'react';
-import { generateClient } from "aws-amplify/api";
 import { signOut } from "aws-amplify/auth";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,14 +27,14 @@ const TabsContent = () =>
 {
     // get variables and setters from context
     const {
-        client, setClient,
+        client,
         userId, identityId, access,
-        pushToken, setPushToken,
+        pushToken,
         firstName, lastName, email, phoneNumber,
         setVehicles, towRequest, setTowRequest, setAppointments,
-        newInvoice, setNewInvoice, newEstimate, setNewEstimate,
+        newInvoice, newEstimate,
         vehiclePickup, setVehiclePickup,
-        isMissingAttr, setCustomNotification, driverId,
+        isMissingAttr, driverId,
         vehicles
     } = useApp();
 
@@ -49,10 +48,10 @@ const TabsContent = () =>
     const [ permissionScreen, setPermissionScreen ] = useState(false);
 
     // custom hooks
-    const { initUser } = useUser();
     const { initData } = useInitData();
     const { initVehicles } = useVehicle();
-    useNotification();
+    useNotification();                                                  // initialize notification listeners
+    useAppInit(setPermissionScreen, setReady);                          // initialize app (client, push token, user info, local storage)
 
     // hooks
     const insets = useSafeAreaInsets();
@@ -80,43 +79,6 @@ const TabsContent = () =>
         }
         setRefreshing(false);
     };
-
-    // initialize data used for the app
-    useEffect(() => {
-        const initializeApp = async () =>
-        {
-            // get push token for notifications
-            try {
-                const genPushToken = await registerForPushNotifications();
-                setPushToken(genPushToken);
-            } catch (error) {
-                setPermissionScreen(true);
-                setReady(true);
-                return;
-            }
-
-            try {
-                // generate client
-                const genClient = generateClient();
-                setClient(genClient);
-
-                // custom hook to initialize cognito info
-                await initUser();
-                
-                // get local storage data
-                const savedInvoice = await AsyncStorage.getItem('invoice');
-                setNewInvoice(JSON.parse(savedInvoice));
-                const savedEstimate = await AsyncStorage.getItem('estimate');
-                setNewEstimate(JSON.parse(savedEstimate));
-                const savedCustomNotif = await AsyncStorage.getItem('customNotification');
-                setCustomNotification(JSON.parse(savedCustomNotif));
-            } catch (error) {
-                console.error(error);
-            }
-        };
-
-        initializeApp();
-    }, []);
 
     // called once client and userId have been set
     useEffect(() => {
