@@ -9,9 +9,10 @@ import { Stack, router } from "expo-router";
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View, Text } from 'react-native';
 import { generateClient } from "aws-amplify/api";
-import { getPermissionsAsync, addNotificationReceivedListener, addNotificationResponseReceivedListener } from "expo-notifications";
+import { getPermissionsAsync } from "expo-notifications";
 import useUser from '../../hooks/useUser';
 import useInitData from '../../hooks/useInitData';
+import useNotification from '../../hooks/useNotification';
 
 const AdminContent = () =>
 {
@@ -28,13 +29,10 @@ const AdminContent = () =>
     const [ refreshing, setRefreshing ] = useState(false);
     const [ permissionScreen, setPermissionScreen ] = useState(false);
 
-    // notification listeners
-    const notificationListener = useRef();
-    const responseListener = useRef();
-
     // custom hooks
     const { initUser } = useUser();
     const { initData } = useInitData();
+    useNotification();
 
     const onRefresh = async () =>
     {
@@ -132,24 +130,6 @@ const AdminContent = () =>
         }
 
     }, [client, userId, identityId, pushToken, phoneNumber, firstName, lastName, email, access]);
-
-    // Listeners for push notifications
-    useEffect(() => {
-        // triggered when the notification is actually received. foreground and background
-        notificationListener.current = addNotificationReceivedListener(() => {
-            console.log('Notification recieved');
-        });
-
-        // triggered when the user taps on the notification
-        responseListener.current = addNotificationResponseReceivedListener(() => {
-            router.push('/index');
-        });
-
-        return () => {
-            notificationListener.current && notificationListener.current.remove();
-            responseListener.current && responseListener.current.remove();
-        };
-    }, []);
 
     return (
         <>

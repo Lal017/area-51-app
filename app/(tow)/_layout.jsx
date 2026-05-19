@@ -5,13 +5,14 @@ import { AppProvider, useApp } from "../../hooks/useApp";
 import { registerForPushNotifications } from "../../services/notificationService";
 import { Styles } from '../../constants/styles';
 import { handleGetUser, handleCreateUser, handleUpdateUser } from "../../services/userService";
-import { getPermissionsAsync, addNotificationReceivedListener, addNotificationResponseReceivedListener } from "expo-notifications";
+import { getPermissionsAsync } from "expo-notifications";
 import { Stack, router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View, Text, Linking } from 'react-native';
 import { generateClient } from "aws-amplify/api";
 import useUser from '../../hooks/useUser';
 import useInitData from '../../hooks/useInitData';
+import useNotification from '../../hooks/useNotification';
 
 const TowDriverContent = () =>
 {
@@ -28,13 +29,10 @@ const TowDriverContent = () =>
     const [ permissionScreen, setPermissionScreen ] = useState(false);
     const [ refreshing, setRefreshing ] = useState(false);
 
-    // notification listeners
-    const notificationListener = useRef();
-    const responseListener = useRef();
-
     // custom hooks
     const { initUser } = useUser();
     const { initData } = useInitData();
+    useNotification();
 
     const onRefresh = async () =>
     {
@@ -143,24 +141,6 @@ const TowDriverContent = () =>
 
     }, [client, userId, identityId, pushToken, phoneNumber, firstName, lastName, email, access]);
 
-    // Listeners for push notifications
-    useEffect(() => {
-        // triggered when the notification is actually received. foreground and background
-        notificationListener.current = addNotificationReceivedListener(notification => {
-            console.log('Notification received');
-        });
-
-        // triggered when the user taps on the notification
-        responseListener.current = addNotificationResponseReceivedListener(response => {
-            router.push('/index');
-        });
-
-        return () => {
-            notificationListener.current && notificationListener.current.remove();
-            responseListener.current && responseListener.current.remove();
-        };
-    }, []);
-    
     return(
         <>
         { ready ? (

@@ -1,4 +1,8 @@
 import Colors from "../../constants/colors";
+import useUser from "../../hooks/useUser";
+import useInitData from "../../hooks/useInitData";
+import useVehicle from "../../hooks/useVehicle";
+import useNotification from "../../hooks/useNotification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import AccountEdit from '../../src/screens/accountEdit';
 import Modal from 'react-native-modal';
@@ -11,17 +15,14 @@ import { handleSendAdminNotif, registerForPushNotifications } from "../../servic
 import { handleCreateUser, handleUpdateUser, handleGetUser } from '../../services/userService';
 import { Styles } from "../../constants/styles";
 import { AppProvider, useApp } from "../../hooks/useApp";
+import { getPermissionsAsync } from "expo-notifications";
 import { View, Text, TouchableOpacity, Linking } from "react-native";
 import { router, Tabs} from "expo-router";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from 'react';
 import { generateClient } from "aws-amplify/api";
-import Notifications, { addNotificationReceivedListener, addNotificationResponseReceivedListener, useLastNotificationResponse, getPermissionsAsync } from "expo-notifications";
 import { signOut } from "aws-amplify/auth";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import useUser from "../../hooks/useUser";
-import useInitData from "../../hooks/useInitData";
-import useVehicle from "../../hooks/useVehicle";
 
 const TabsContent = () =>
 {
@@ -47,17 +48,14 @@ const TabsContent = () =>
     const [ refreshing, setRefreshing ] = useState(false);
     const [ permissionScreen, setPermissionScreen ] = useState(false);
 
-    // notification hooks
-    const notificationListener = useRef();
-    const responseListener = useRef();
-    const lastNotificationResponse = useLastNotificationResponse();
-
     // custom hooks
     const { initUser } = useUser();
     const { initData } = useInitData();
     const { initVehicles } = useVehicle();
+    useNotification();
 
-    console.log(vehicles);
+    // hooks
+    const insets = useSafeAreaInsets();
 
     const onRefresh = async () =>
     {
@@ -119,34 +117,6 @@ const TabsContent = () =>
 
         initializeApp();
     }, []);
-
-    // triggered when a user opens the app by tapping on a notification
-    useEffect(() => {
-        if (!lastNotificationResponse) return;
-
-        const actionIdentifier = lastNotificationResponse.actionIdentifier;
-
-        // DEFAULT_ACTION_IDENTIFIER means the user actually tapped on the notification
-        if (actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
-            const type = lastNotificationResponse.notification.request.content.data.type;
-            switch (type) {
-                case 'NEW_INVOICE':
-                    setNewInvoice(true);
-                    router.push('(profile)');
-                    break;
-                case 'NEW_ESTIMATE':
-                    setNewEstimate(true);
-                    router.push('(profile)');
-                    break;
-                case 'VEHICLE_PICKUP':
-                    router.push('(profile)');
-                    break;
-                case 'CUSTOM_NOTIFICATION':
-                    setCustomNotification(lastNotificationResponse.notification.request.content);
-                    break;
-            }
-        }
-    }, [lastNotificationResponse]);
 
     // called once client and userId have been set
     useEffect(() => {
@@ -224,71 +194,6 @@ const TabsContent = () =>
         }
 
     }, [client, userId, identityId, pushToken, phoneNumber, firstName, lastName, email, access, driverId]);
-
-    // Listeners for push notifications
-    useEffect(() => {
-        // delay listener setup until client and userId is ready
-        if(!client || !userId) return;
-
-        // triggered when the notification is actually received. foreground and background
-        notificationListener.current = addNotificationReceivedListener(async (notification) => {
-            const { type } = notification.request.content.data;
-
-            try {
-                switch (type) {
-                    case 'TOW_RESPONSE':
-                        await handleNotifUpdateTowRequest(client, userId, setTowRequest);
-                        break;
-                    case 'NEW_INVOICE':
-                        setNewInvoice(true);
-                        break;
-                    case 'NEW_ESTIMATE':
-                        setNewEstimate(true);
-                        break;
-                    case 'VEHICLE_PICKUP':
-                        await handleNotifUpdateVehicle(client, userId, setVehicles);
-                        setVehiclePickup(prev => !prev);
-                        break;
-                    case 'DRIVER_ACCOUNT':
-                        setRefreshPrompt(true);
-                        await initUser();
-                        break;
-                    case 'CUSTOM_NOTIFICATION':
-                        await setCustomNotification(notification.request.content);
-                        break;
-                }
-            } catch (error) {
-                console.error(error);
-            }
-        });
-
-        // triggered when the user taps on the notification
-        responseListener.current = addNotificationResponseReceivedListener(response => {
-            const { type } = response.notification.request.content.data;
-
-            switch (type) {
-                case 'TOW_RESPONSE':
-                    router.push('(tabs)');
-                    break;
-                case 'NEW_INVOICE':
-                    router.push('(profile)');
-                    break;
-                case 'NEW_ESTIMATE':
-                    router.push('(profile)');
-                    break;
-                case 'VEHICLE_PICKUP':
-                    router.push('(profile)');
-                    break;
-            }
-        });
-
-        return () => {
-            notificationListener.current && notificationListener.current.remove();
-            responseListener.current && responseListener.current.remove();
-        };
-    }, [client, userId]);
-
-    const insets = useSafeAreaInsets();
 
     return (
         <>
