@@ -1,5 +1,4 @@
 ToDo:
-    - check to see if you can only need locations permissions when the app is active instead of all the time (towDrivers and other groups)
     - update driver location send a request on towStatus and towProgress
     - create custom hooks to simplify code i.e fetch towRequests into one hook, fetch userId into another hook etc.
     - add react native toast for quick messages (i.e 'Notification Sent)
@@ -8,6 +7,8 @@ ToDo:
     - check to see if pages need refresh added to them
     - check modals in layouts for styling and functionality
     - handle notification when a truck driver accepts a request and an admin marks it as completed (using two phones for real time viewing)
+    - review immediate updates when requesting a tow. check to see how you can update the page without needing a refresh when the status changes
+    - review notifications when doing a tow request
     - check if you can replace useState variables with useRef variables
     - check if you can add useMemos for calculations in app
     - review what custom notification is for in homePage index.jsx

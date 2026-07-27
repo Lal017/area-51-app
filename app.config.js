@@ -59,8 +59,8 @@ export const expo = {
     [
       "expo-location",
       {
-        isAndroidForegroundServiceEnabled: true,
-        isAndroidBackgroundLocationEnabled: true
+        isAndroidForegroundServiceEnabled: false,
+        isAndroidBackgroundLocationEnabled: false
       }
     ]
   ],
