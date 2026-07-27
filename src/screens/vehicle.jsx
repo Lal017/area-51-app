@@ -1,4 +1,5 @@
 import Colors from '../../constants/colors';
+import Toast from 'react-native-toast-message';
 import { Styles } from '../../constants/styles';
 import { ActionButton, Background, ErrorDisplay } from '../../components/components';
 import { handleCreateVehicle, handleDeleteVehicle, handleUpdateVehicle } from '../../services/vehicleService';
@@ -154,6 +155,13 @@ const Vehicle = () =>
                                 } else {
                                     await handleCreateVehicle(client, {year, make, model, color, plate, vin}, userId, setVehicles);
                                 }
+                                Toast.show({
+                                    type: 'success',
+                                    text1: vehicle ? 'Vehicle Updated' : 'Vehicle Created',
+                                    position: 'bottom',
+                                    bottomOffset: 90,
+                                    onPress: () => Toast.hide()
+                                });
                                 router.dismissAll();
                             } catch (error) {
                                 console.error(error);

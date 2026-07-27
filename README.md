@@ -1,6 +1,4 @@
 ToDo:
-    - update driver location send a request on towStatus and towProgress
-    - create custom hooks to simplify code i.e fetch towRequests into one hook, fetch userId into another hook etc.
     - add react native toast for quick messages (i.e 'Notification Sent)
     - handle error messages accordingly with UI prompts instead of console logs
     - check to see all error message are red and not Colors.redButton

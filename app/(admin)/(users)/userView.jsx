@@ -1,4 +1,5 @@
 import Colors from '../../../constants/colors';
+import Toast from 'react-native-toast-message';
 import { Styles } from '../../../constants/styles';
 import { Background, Tab, SimpleList, FloatingBlock, ActionButton, DropDownTab, SubTab } from '../../../components/components';
 import { sendPushNotification } from '../../../services/notificationService';
@@ -224,7 +225,13 @@ const UserView = () =>
                                         onPress: async () => {
                                             try {
                                                 await sendPushNotification(customer.pushToken, title, body, {type: 'CUSTOM_NOTIFICATION'});
-                                                // add react native toast for notification sent message
+                                                Toast.show({
+                                                    type: 'success',
+                                                    text1: 'Notification Sent',
+                                                    position: 'bottom',
+                                                    bottomOffset: 90,
+                                                    onPress: () => Toast.hide()
+                                                });
                                                 setBody('');
                                                 setTitle('');
                                             } catch (error) {

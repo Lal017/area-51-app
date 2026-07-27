@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import Carousel from 'react-native-reanimated-carousel';
 import Colors from '../../constants/colors';
+import Toast from 'react-native-toast-message';
 import { useApp } from '../../hooks/useApp';
 import { AdminStyles, Styles } from '../../constants/styles';
 import { ActionButton, Background, FloatingBlock, Loading, Tab } from '../../components/components';
@@ -223,7 +224,15 @@ const HomeSettings = () =>
                                                 setLoading(true);
                                                 try {
                                                     await sendMassPushNotification(client, title, body, { type: 'CUSTOM_NOTIFICATION' });
-                                                    // use react native toast to show confirmation message sent
+                                                    
+                                                    Toast.show({
+                                                        type: 'success',
+                                                        text1: 'Notification Sent',
+                                                        position: 'bottom',
+                                                        bottomOffset: 90,
+                                                        onPress: () => Toast.hide()
+                                                    });
+                                                    
                                                     setBody('');
                                                     setTitle('');
                                                 } catch (error) {

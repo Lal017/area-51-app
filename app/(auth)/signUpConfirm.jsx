@@ -1,4 +1,5 @@
 import Colors from '../../constants/colors';
+import Toast from 'react-native-toast-message';
 import { Styles, AuthStyles } from '../../constants/styles';
 import { handleSignUpConfirm, handleResendSignUpCode } from '../../services/authService';
 import { ActionButton, AuthBackground, ErrorDisplay } from '../../components/components';
@@ -72,7 +73,13 @@ const SignUpConfirm = () =>
 
                         try {
                             await handleResendSignUpCode(username)
-                            // use react native toast for 'Code has been resent!'
+                            Toast.show({
+                                type: 'info',
+                                text1: 'Verification code resent',
+                                position: 'bottom',
+                                bottomOffset: 90,
+                                onPress: () => Toast.hide()
+                            });
                             setCooldown(30);
                         } catch (error) {
                             setErrorMessage(error.message);

@@ -32,7 +32,13 @@ const UserList = () =>
             setUsers(getUsers);
         } catch (error) {
             console.error('refresh ERROR:', error);
-            // Add react native toast here for error
+            Toast.show({
+                type: 'error',
+                text1: 'Error refreshing users',
+                position: 'bottom',
+                bottomOffset: 90,
+                onPress: () => Toast.hide()
+            });
         }
         setRefreshing(false);
     };
@@ -45,7 +51,13 @@ const UserList = () =>
                 setUsers(getUsers);
             } catch (error) {
                 console.error('handleListUsers ERROR:', error);
-                // Add react native toast here for error
+                Toast.show({
+                    type: 'error',
+                    text1: 'Error fetching users',
+                    position: 'bottom',
+                    bottomOffset: 90,
+                    onPress: () => Toast.hide()
+                });
             }
         }
 

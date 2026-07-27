@@ -1,4 +1,5 @@
 import Colors from '../../constants/colors';
+import Toast from 'react-native-toast-message';
 import { BackgroundAlt, DropDownTab, Loading, SubTab, Tab } from '../../components/components';
 import { handleDeleteVehicle, handleUpdateVehiclePickup } from '../../services/vehicleService';
 import { useApp } from '../../hooks/useApp';
@@ -135,6 +136,14 @@ const VehicleList = () =>
                                                                                 text: 'Yes',
                                                                                 onPress: async () => {
                                                                                     await handleDeleteVehicle(client, item.id, setVehicles);
+
+                                                                                    Toast.show({
+                                                                                        type: 'success',
+                                                                                        text1: 'Vehicle Deleted',
+                                                                                        position: 'bottom',
+                                                                                        bottomOffset: 90,
+                                                                                        onPress: () => Toast.hide()
+                                                                                    });
                                                                                     router.dismissAll();
                                                                                     router.push('vehicleList');
                                                                                 }

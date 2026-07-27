@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Toast from 'react-native-toast-message';
 import { handleDeleteStorage, handleDeleteUser } from './userService';
 import { handleDeleteAllAppointments } from './appointmentService'
 import { handleDeleteAllTowRequests } from './towService';
@@ -213,7 +214,13 @@ const handleConfirmResetPassword = async (username, confirmationCode, newPasswor
 
     try {
         await confirmResetPassword({username, confirmationCode, newPassword});
-        // use react native toast to show confirmation of password reset
+        Toast.show({
+            type: 'success',
+            text1: 'Password has been reset!',
+            position: 'top',
+            topOffset: 90,
+            onPress: () => Toast.hide()
+        });
         router.replace('(auth)');
     } catch (error) {
         throw new Error(getErrorMessage(error));
@@ -230,7 +237,13 @@ const handleUpdatePassword = async (oldPassword, newPassword, confNewPassword) =
     if (newPassword !== confNewPassword) return 'Passwords do not match';
     try {
         await updatePassword({ oldPassword, newPassword });
-        // use react native toast to show confirmation of password updated
+        Toast.show({
+            type: 'success',
+            text1: 'Password has been updated!',
+            position: 'bottom',
+            bottomOffset: 90,
+            onPress: () => Toast.hide()
+        });
         await handleRedirect();
     } catch (error) {
         throw new Error(getErrorMessage(error));
@@ -297,7 +310,13 @@ const handleUpdateAttributes = async (isMissingAttr, updatedEmail, updatedFirstN
 const handleUpdateAttributesNextSteps = async (isMissingAttr, nextStep, email) =>
 {
     if (nextStep === 'DONE') {
-        // use react native toast to confirm that attributes have been updated
+        Toast.show({
+            type: 'success',
+            text1: 'Attributes have been updated!',
+            position: 'bottom',
+            bottomOffset: 90,
+            onPress: () => Toast.hide()
+        });
         if (!isMissingAttr) {
             try {
                 await handleRedirect();
@@ -321,7 +340,13 @@ const handleConfirmUserAttribute = async (userAttributeKey, confirmationCode, em
         await confirmUserAttribute({ userAttributeKey, confirmationCode });
         setEmail(email);
         await handleRedirect();
-        // use react native toast to show that email has been confirmed
+        Toast.show({
+            type: 'success',
+            text1: 'Email has been confirmed!',
+            position: 'bottom',
+            bottomOffset: 90,
+            onPress: () => Toast.hide()
+        });
     } catch (error) {
         throw new Error(getErrorMessage(error));
     }

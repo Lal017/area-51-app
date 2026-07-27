@@ -1,3 +1,4 @@
+import Toast from 'react-native-toast-message';
 import { getTowRequest, listTowRequests, towRequestsByUserId } from "../src/graphql/queries";
 import { createTowRequest, updateTowRequest, deleteTowRequest } from "../src/graphql/mutations";
 import { fetchAuthSession } from 'aws-amplify/auth'
@@ -83,7 +84,13 @@ const handleUpdateCustomersTowRequestStatus = async (client, requestId, status, 
         if (result.errors) throw new Error(result.errors[0].message);
 
         if (status !== 'COMPLETED') {
-            // use react native toast to show that customer request has been updated
+            Toast.show({
+                type: 'success',
+                text1: 'Customer request has been updated!',
+                position: 'bottom',
+                bottomOffset: 90,
+                onPress: () => Toast.hide()
+            });
         }
     } catch (error) {
         console.error('handleUpdateCustomersTowRequestStatus ERROR:', error);

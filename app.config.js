@@ -59,8 +59,7 @@ export const expo = {
     [
       "expo-location",
       {
-        isAndroidForegroundServiceEnabled: false,
-        isAndroidBackgroundLocationEnabled: false
+        "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location while you're using the app."
       }
     ]
   ],

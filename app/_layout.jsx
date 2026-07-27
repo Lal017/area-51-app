@@ -4,6 +4,7 @@ import awsconfig from '../src/aws-exports.js';
 Amplify.configure(awsconfig);
 // ----------------------------------------------------------------
 import Colors from '../constants/colors';
+import Toast from 'react-native-toast-message';
 import { handleGetCurrentUser } from '../services/authService';
 import { Stack } from 'expo-router';
 import { setNotificationHandler } from 'expo-notifications';
@@ -86,6 +87,7 @@ const RootLayout = () =>
         <Stack.Screen name='(admin)' options={{title: 'Admin'}}/>
         <Stack.Screen name='(tow)' options={{title: 'Tow Console'}}/>
       </Stack>
+      <Toast />
     </>
   );
 }

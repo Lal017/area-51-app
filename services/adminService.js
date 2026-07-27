@@ -1,4 +1,5 @@
 import * as FileSystem from 'expo-file-system';
+import Toast from 'react-native-toast-message';
 import { extractPath } from '../utils/utils';
 import { updateUser } from '../src/graphql/mutations';
 import { reverseGeocodeAsync } from 'expo-location';
@@ -153,7 +154,13 @@ const handleUploadInvoice = async (identityId, file, name) =>
             }
         }).result;
 
-        // replace "invoice has been uploaded" with react native toast
+        Toast.show({
+            type: 'success',
+            text1: 'Invoice has been uploaded!',
+            position: 'bottom',
+            bottomOffset: 90,
+            onPress: () => Toast.hide()
+        });
     } catch (error) {
         console.error('handleUploadInvoice ERROR:', error);
         throw error;
@@ -192,7 +199,13 @@ const handleUploadEstimate = async (identityId, file, name) =>
             }
         }).result;
 
-        // replace "estimate has been uploaded" with react native toast
+        Toast.show({
+            type: 'success',
+            text1: 'Estimate has been uploaded!',
+            position: 'bottom',
+            bottomOffset: 90,
+            onPress: () => Toast.hide()
+        });
     } catch (error) {
         console.error('handleUploadEstimate ERROR:', error);
         throw error;
