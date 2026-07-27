@@ -1,8 +1,10 @@
 import useUser from "./useUser";
-import Notifications, { addNotificationReceivedListener, addNotificationResponseReceivedListener, useLastNotificationResponse } from "expo-notifications";
+import * as Notifications from "expo-notifications";
+import { addNotificationReceivedListener, addNotificationResponseReceivedListener, useLastNotificationResponse } from "expo-notifications";
 import { useApp } from "./useApp"
 import { useEffect, useRef } from "react";
-import { handleNotifUpdateTowRequest, handleNotifUpdateVehicle } from "../services/notificationService";
+import { handleNotifUpdateVehicle } from "../services/notificationService";
+import { handleNotifUpdateTowRequest } from "../services/towService";
 import { router } from "expo-router";
 
 // handles push notifications across the app

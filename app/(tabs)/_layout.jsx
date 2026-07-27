@@ -8,7 +8,7 @@ import AccountEdit from '../../src/screens/accountEdit';
 import Modal from 'react-native-modal';
 import LottieView from "lottie-react-native";
 import { handleGetMyAppointments } from "../../services/appointmentService";
-import { handleGetTowRequest, handleNotifUpdateTowRequest } from '../../services/towService';
+import { handleGetTowRequest } from '../../services/towService';
 import { ActionButton, Background, Loading } from "../../components/components";
 import { handleNotifUpdateVehicle } from "../../services/vehicleService";
 import { handleSendAdminNotif } from "../../services/notificationService";

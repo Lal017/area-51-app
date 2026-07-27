@@ -1,14 +1,15 @@
 import LottieView from 'lottie-react-native';
 import MapView, { PROVIDER_GOOGLE, Marker } from 'react-native-maps';
 import Colors from '../../constants/colors';
+import { onUpdateTowRequest } from '../../src/graphql/subscriptions';
+import { getTowRequest } from '../../src/graphql/queries';
 import { Styles, TowStyles } from '../../constants/styles';
 import { useApp } from "../../hooks/useApp";
 import { Background, Tab } from "../../components/components";
 import { callUser, formatTime, getArrivalTime } from '../../utils/utils';
 import { handleSendAdminNotif } from '../../services/notificationService';
-import { handleUpdateTowRequestStatus, handleGetTowRequest, createLocationClient } from '../../services/towService';
+import { handleUpdateTowRequestStatus, handleGetTowRequest } from '../../services/towService';
 import { View, Text, TouchableOpacity, Alert} from 'react-native';
-import { GetDevicePositionCommand } from '@aws-sdk/client-location';
 import { useEffect, useState } from "react";
 import { router } from 'expo-router';
 import { MaterialCommunityIcons, Entypo, Ionicons, FontAwesome } from '@expo/vector-icons';
@@ -21,7 +22,7 @@ const TowStatus = () =>
     const [ estimatedArrivalTime, setEstimatedArrivalTime ] = useState();
     const [ estimatedTravelTime, setEstimatedTravelTime ] = useState();
     const [ estimatedTimeLeft, setEstimatedTimeLeft ] = useState();
-    const [ locationClient, setLocationClient ] = useState();
+    // const [ locationClient, setLocationClient ] = useState();
 
     // sets fallback vehicle values incase customer deleted the vehicle
     const vehicle = towRequest?.vehicle ?? (towRequest?.vehicleYear && {
@@ -36,13 +37,15 @@ const TowStatus = () =>
     // returns the drivers location
     const getDriverPosition = async (driverId) =>
     {
-        const command = new GetDevicePositionCommand({
-            TrackerName: "area51TowDriverTracker",
-            DeviceId: driverId
+        const result = await client.graphql({
+            query: getTowRequest,
+            variables: {
+                id: towRequest.id
+            }
         });
 
-        const response = await locationClient.send(command);
-        return response;
+        if (result.errors) throw new Error(result.errors[0].message);
+        return [result.data.getTowRequest.driverLongitude, result.data.getTowRequest.driverLatitude];
     };
 
     // calculates the remaining time left until the driver arrives
@@ -86,13 +89,17 @@ const TowStatus = () =>
                 setTowRequest(getTowRequest);
 
                 // set Location Client
-                const getLocationClient = await createLocationClient();
-                setLocationClient(getLocationClient);
+                // const getLocationClient = await create();
+                // setLocationClient(getLocationClient);
+
+                // set initial driver location
+                const position = await getDriverPosition(getTowRequest?.driverId);
+                setDriverLocation(position);
             
                 // set estimated wait time and arrival time
                 const { travelTime } = getArrivalTime(getTowRequest?.waitTime);
                 setEstimatedTravelTime(travelTime);
-                const { timeLeft, arrivalTime } = getTimeLeft(towRequest?.acceptedAt, towRequest?.waitTime);
+                const { timeLeft, arrivalTime } = getTimeLeft(getTowRequest?.acceptedAt, getTowRequest?.waitTime);
                 setEstimatedTimeLeft(timeLeft);
                 setEstimatedArrivalTime(arrivalTime);
             } catch (error) {
@@ -106,28 +113,35 @@ const TowStatus = () =>
 
     // gets the location of the driver once the tow request is accepted
     useEffect(() => {
-        if (!locationClient || !towRequest?.driverId) return;
+        if (!towRequest?.id) return;
 
-        const interval = setInterval(async () => {
-            try {
-                if (!locationClient) { console.log('none'); return; }
+        const sub = client.graphql({
+            query: onUpdateTowRequest,
+            variables: {
+                filter: {
+                    id: { eq: towRequest.id }
+                }
+            }
+        }).subscribe({
+            next: ({ data }) => {
 
-                // get drivers last position
-                const position = await getDriverPosition(towRequest?.driverId);
-                setDriverLocation(position.Position);
+                setDriverLocation([data.onUpdateTowRequest.driverLongitude, data.onUpdateTowRequest.driverLatitude]);
 
                 // get remaining time left
-                const { timeLeft } = getTimeLeft(towRequest?.acceptedAt, towRequest?.waitTime);
+                const { timeLeft } = getTimeLeft(data.onUpdateTowRequest?.acceptedAt, data.onUpdateTowRequest?.waitTime);
                 setEstimatedTimeLeft(timeLeft);
-            } catch (error) {
-                console.log('error here', error);
-            }
-        }, 3000);
 
-        return () => {
-            clearInterval(interval);
-        };
-    }, [locationClient, towRequest?.driverId]);
+                console.log('Time left:', timeLeft);
+                /* get drivers last position
+                const position = await getDriverPosition(towRequest?.driverId);
+                setDriverLocation(position.Position);
+                */
+            },
+            error: (err) => console.error('Subscription error:', err)
+        });
+
+        return () => sub.unsubscribe();
+    }, [towRequest?.id]);
 
     return (
         <Background>
@@ -218,7 +232,7 @@ const TowStatus = () =>
                 </>
             ) : towRequest?.status === 'IN_PROGRESS' ? (
                 <>
-                { driverLocation && (
+                { driverLocation && driverLocation[0] != null && driverLocation[1] != null && (
                     <MapView
                         provider={PROVIDER_GOOGLE}
                         style={{width: '100%', height: '100%'}}

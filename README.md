@@ -1,4 +1,6 @@
 ToDo:
+    - check to see if you can only need locations permissions when the app is active instead of all the time (towDrivers and other groups)
+    - update driver location send a request on towStatus and towProgress
     - create custom hooks to simplify code i.e fetch towRequests into one hook, fetch userId into another hook etc.
     - add react native toast for quick messages (i.e 'Notification Sent)
     - handle error messages accordingly with UI prompts instead of console logs

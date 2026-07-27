@@ -7,7 +7,7 @@ import { callUser, textUser, getDistance, getInstructionText, snapToRoute, getAr
 import { Styles, TowStyles } from '../../../constants/styles';
 import { useApp } from '../../../hooks/useApp';
 import { sendDriverLocation, getInitialCompassHeading, handleCompleteTowRequest } from '../../../services/towService';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { MapView, Camera, ShapeSource, LineLayer, SymbolLayer, Images } from '@maplibre/maplibre-react-native';
 import { get, post } from 'aws-amplify/api';
@@ -120,6 +120,8 @@ const TowProgress = () =>
         }
     };
 
+    const snapPoints = useMemo(() => [90 + insets.bottom, '80%'], [insets.bottom]);
+
     useEffect(() => {
         const initializeMap = async () =>
         {
@@ -182,7 +184,7 @@ const TowProgress = () =>
 
                     // send coordinates to backend
                     try {
-                        await sendDriverLocation(driverId, location.coords.latitude, location.coords.longitude);
+                        await sendDriverLocation(client, request.id, location.coords.latitude, location.coords.longitude);
                     } catch (error) {
                         // error sending cordinated HANDLE THIS SOMEHOW
                     }
@@ -267,7 +269,7 @@ const TowProgress = () =>
 
     return (
         <GestureHandlerRootView>
-            <BackgroundAlt hasTab={false}>
+            <BackgroundAlt>
             { mapStyle && userLocation ? (
                 <MapView
                     style={{flex: 1}}
@@ -393,7 +395,7 @@ const TowProgress = () =>
             { estimatedTravelTime && estimatedDistance && estimatedArrivalTime && (
                 <BottomSheet
                     ref={bottomSheetRef}
-                    snapPoints={[`${13 + (insets.bottom / 10)}%`,'80%']}
+                    snapPoints={snapPoints}
                     index={0}
                     backgroundStyle={{ backgroundColor: Colors.background }}
                     enablePanDownToClose={false}

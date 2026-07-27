@@ -1,6 +1,5 @@
 import { getTowRequest, listTowRequests, towRequestsByUserId } from "../src/graphql/queries";
 import { createTowRequest, updateTowRequest, deleteTowRequest } from "../src/graphql/mutations";
-import { LocationClient } from '@aws-sdk/client-location';
 import { fetchAuthSession } from 'aws-amplify/auth'
 import { router } from "expo-router";
 import { post } from 'aws-amplify/api';
@@ -146,8 +145,26 @@ const handleCompleteTowRequest = async (client, requestId) =>
     }
 };
 
-const sendDriverLocation = async (driver_id, latitude, longitude) =>
+const sendDriverLocation = async (client, requestId, latitude, longitude) =>
 {
+    try {
+        const result = await client.graphql({
+            query: updateTowRequest,
+            variables: {
+                input: {
+                    id: requestId,
+                    driverLatitude: latitude,
+                    driverLongitude: longitude
+                }
+            }
+        });
+
+        if (result.errors) throw new Error(result.errors[0].message);
+    } catch (error) {
+        console.error('sendDriverLocation ERROR:', error);
+        throw error;
+    }
+    /*
     try {
         const response = post({
             apiName: 'area51RestApi',
@@ -168,7 +185,7 @@ const sendDriverLocation = async (driver_id, latitude, longitude) =>
     } catch (error) {
         console.error('sendDriverLocation ERROR:', error);
         throw error;
-    }
+    }*/
 };
 
 const getInitialCompassHeading = async () =>
@@ -327,6 +344,7 @@ const handleDeleteAllTowRequests = async (client, userID) =>
     }
 };
 
+/*
 const createLocationClient = async () => {
     try {
         const session = await fetchAuthSession();
@@ -343,7 +361,7 @@ const createLocationClient = async () => {
         console.error('createLocationClient ERROR:', error);
         throw error;
     }
-}
+}; */
 
 export {
     handleGetAllTowRequests,
@@ -358,5 +376,4 @@ export {
     handleNotifUpdateTowRequest,
     handleUpdateTowRequestStatus,
     handleDeleteAllTowRequests,
-    createLocationClient
 }

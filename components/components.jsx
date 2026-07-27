@@ -103,7 +103,7 @@ const Background = ({children, style, refreshing, onRefresh, scrollRef, hasNoHea
 
     return (
         <LinearGradient
-            style={[{flex: 1}, hasNoHeader && {paddingTop: insets.top}, !hasTab && {paddingBottom: insets.bottom}]}
+            style={[{flex: 1}, hasNoHeader && {paddingTop: insets.top}, !hasTab && {paddingBottom: insets.bottom + 5}]}
             colors={[Colors.backgroundShade, Colors.background, Colors.backgroundShade]}
             locations={[0.1, 0.5, 0.9]}
             start={{x: 1, y: 0.9}}
