@@ -43,6 +43,9 @@ app-example
 trop-locksmith-app-f399d-firebase-adminsdk-fbsvc-3eb3a172aa.json
 google-services.json
 
+
+errorChecks.txt
+
 #amplify-do-not-edit-begin
 amplify/\#current-cloud-backend
 amplify/.config/local-*
@@ -64,5 +67,3 @@ amplifytools.xcconfig
 .secret-*
 **.sample
 #amplify-do-not-edit-end
-
-errorChecks.txt
