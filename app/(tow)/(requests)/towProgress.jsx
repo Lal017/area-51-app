@@ -9,7 +9,7 @@ import { useApp } from '../../../hooks/useApp';
 import { sendDriverLocation, getInitialCompassHeading, handleCompleteTowRequest } from '../../../services/towService';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
-import { MapView, Camera, ShapeSource, LineLayer, SymbolLayer, Images } from '@maplibre/maplibre-react-native';
+import { Map, Camera, GeoJSONSource, Layer, Images } from '@maplibre/maplibre-react-native';
 import { get, post } from 'aws-amplify/api';
 import { decode } from '@here/flexpolyline';
 import { getCurrentPositionAsync, watchPositionAsync, Accuracy } from 'expo-location';
@@ -28,7 +28,7 @@ const TowProgress = () =>
     const { requestParam } = useLocalSearchParams();
     const request = JSON.parse(requestParam);
 
-    const { client, driverId } = useApp();
+    const { client } = useApp();
 
     const insets = useSafeAreaInsets();
 
@@ -271,17 +271,17 @@ const TowProgress = () =>
         <GestureHandlerRootView>
             <BackgroundAlt>
             { mapStyle && userLocation ? (
-                <MapView
+                <Map
                     style={{flex: 1}}
                     mapStyle={mapStyle}
-                    compassEnabled={false}
+                    compass={false}
                 >
                     <Camera
-                        zoomLevel={17}
-                        centerCoordinate={userLocation}
-                        animationMode='linearTo'
-                        animationDuration={250}
-                        heading={mapBearing}
+                        zoom={17}
+                        center={userLocation}
+                        easing='linear'
+                        duration={250}
+                        bearing={mapBearing}
                         pitch={35}
                     />
                     <Images
@@ -291,9 +291,9 @@ const TowProgress = () =>
                         }}
                     />
                     { routeCoords?.length > 0 && (
-                        <ShapeSource
+                        <GeoJSONSource
                             id='routeSource'
-                            shape={{
+                            data={{
                                 type: 'Feature',
                                 geometry: {
                                     type: 'LineString',
@@ -301,22 +301,24 @@ const TowProgress = () =>
                                 }
                             }}
                         >
-                            <LineLayer
+                            <Layer
                                 id='routeLine'
-                                sourceID='routeSource'
-                                style={{
+                                type='line'
+                                paint={{
                                     lineColor: Colors.tertiary,
                                     lineWidth: 9,
-                                    lineCap: 'round',
-                                    lineJoin: 'round',
                                     lineOpacity: 1
                                 }}
+                                layout={{
+                                    lineCap: 'round',
+                                    lineJoin: 'round',
+                                }}
                             />
-                        </ShapeSource>
+                        </GeoJSONSource>
                     )}
-                    <ShapeSource
+                    <GeoJSONSource
                         id='userLocationSource'
-                        shape={{
+                        data={{
                             type: 'Feature',
                             geometry: {
                                 type: 'Point',
@@ -324,21 +326,21 @@ const TowProgress = () =>
                             }
                         }}
                     >
-                        <SymbolLayer
+                        <Layer
                             id='userLocationMarker'
-                            style={{
+                            type='symbol'
+                            layout={{
                                 iconImage: 'marker',
                                 iconSize: 0.5,
                                 iconAnchor: 'center',
                                 iconRotate: mapBearing,
                                 iconRotationAlignment: 'map'
                             }}
-                            animationDuration={10}
                         />
-                    </ShapeSource>
-                    <ShapeSource
+                    </GeoJSONSource>
+                    <GeoJSONSource
                         id='destinationMarker'
-                        shape={{
+                        data={{
                             type: 'Feature',
                             geometry: {
                                 type: 'Point',
@@ -346,16 +348,17 @@ const TowProgress = () =>
                             }
                         }}
                     >
-                        <SymbolLayer
+                        <Layer
                             id='destinationSymbol'
-                            style={{
+                            type='symbol'
+                            layout={{
                                 iconImage: 'destination',
                                 iconSize: 0.5,
                                 iconAnchor: 'center'
                             }}
                         />
-                    </ShapeSource>
-                </MapView>
+                    </GeoJSONSource>
+                </Map>
             ) : <Loading/> }
             { currentInstruction ? (
                 <View style={TowStyles.mainContainer}>
@@ -511,7 +514,7 @@ const TowProgress = () =>
                                 { request?.note && (
                                     <View style={Styles.infoContainer}>
                                         <Text style={Styles.headerTitle}>Customer Note</Text>
-                                        <Text style={Styles.text}>"{request.notes}"</Text>
+                                        <Text style={Styles.text}>"{request.note}"</Text>
                                     </View>
                                 )}
                                 </>
